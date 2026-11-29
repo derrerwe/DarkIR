@@ -12,6 +12,12 @@ scheduler_test.py
 /utils/erfs
 create_set.py
 *.csv
+!eval_results/**/summary.csv
+!eval_results/**/per_image_metrics.csv
+!eval_results/**/real_photo_manifest.csv
+.venv_task45/
+/assets/realtest/
+/assets/realtest/
 /all_imgs
 *.mp4
 /OLD_models
@@ -32,6 +38,13 @@ metrics.sh
 .gitignore
 /options/test/exdark.yml
 /data/datasets/*
+
+# 本地 IDE 配置、课程原始参考文件及大型实验图像不随代码仓库上传
+.idea/
+/docs/reference/
+/eval_results/task4/**/*.png
+/eval_results/task4/**/*.jpg
+/eval_results/task4/**/*.jpeg
 
 # Comment the next lines if train is uploaded
 train.py

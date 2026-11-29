@@ -1,0 +1,2 @@
+"dataset","paired_images","mean_psnr_db","mean_ssim","pairing","max_side","metric_protocol"
+"LOLv2-real","100","23.877257953899353","0.8794491302967071","recursive filename-stem match; equal dimensions required","0","per-image RGB, range [0,1], no prediction clamp before metrics; image-wise arithmetic mean"
