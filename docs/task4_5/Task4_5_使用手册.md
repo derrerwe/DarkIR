@@ -23,7 +23,13 @@ py -3.10 -m venv .venv_task45
 .\.venv_task45\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-若使用 CPU，把 PyTorch 安装命令的 index URL 换成 `https://download.pytorch.org/whl/cpu`。官方仓库给出的参考环境是 Python 3.10.12、PyTorch 2.5.1、CUDA 12.4；本次本地验证使用 Python 3.10.6、PyTorch 2.7.1+cpu、torchvision 0.22.1+cpu 和 Gradio 3.41.2（沿用本机系统包，并在项目 venv 中补装 pytorch-msssim / ptflops），所以不等同于官方固定环境。指标复测以此实际版本记录，硬件和依赖版本差异可能造成少量数值差异。
+若使用 CPU，把 PyTorch 安装命令的 index URL 换成 `https://download.pytorch.org/whl/cpu`。官方仓库给出的参考环境是 Python 3.10.12、PyTorch 2.5.1、CUDA 12.4。历史本地评测使用 Python 3.10.6、PyTorch 2.7.1+cpu 和 torchvision 0.22.1+cpu。指标复测时记录实际使用的环境。
+
+网页 Demo 的验收环境为 Gradio 5.12.0、Pydantic 2.10.6 和 FastAPI 0.115.6。已有项目环境可单独升级网页依赖：
+
+```powershell
+.\.venv_task45\Scripts\python.exe -m pip install gradio==5.12.0 pydantic==2.10.6 fastapi==0.115.6 requests
+```
 
 确认当前环境可以导入 `torch`、`torchvision`、`gradio`、`cv2`、`pytorch_msssim`、`PIL` 和 `yaml`：
 
@@ -46,7 +52,7 @@ py -3.10 -m venv .venv_task45
   --config options/test/AllLOL.yml `
   --weights models/DarkIR_1k_cr_mt.pt `
   --dataset-root data/datasets/LOL-v2/Real_captured/test `
-  --output-dir eval_results/task4/lolv2_real
+  --output-dir eval_results/task4_v2/lolv2_real
 ```
 
 再运行 LOLv2-synthetic 测试集：
@@ -56,7 +62,7 @@ py -3.10 -m venv .venv_task45
   --config options/test/AllLOL.yml `
   --weights models/DarkIR_1k_cr_mt.pt `
   --dataset-root data/datasets/LOL-v2/Synthetic/test `
-  --output-dir eval_results/task4/lolv2_synth
+  --output-dir eval_results/task4_v2/lolv2_synth
 ```
 
 SICE Part1 使用 `prepare_sice_subset.py` 按固定测试索引和曝光选择规则准备子集。已存在的完整准备目录会直接复用；运行评测：
@@ -70,7 +76,7 @@ SICE Part1 使用 `prepare_sice_subset.py` 按固定测试索引和曝光选择�
   --config options/test/AllLOL.yml `
   --weights models/DarkIR_1k_cr_mt.pt `
   --dataset-root eval_results/task4/sice_test_input `
-  --output-dir eval_results/task4/sice_part1_test `
+  --output-dir eval_results/task4_v2/sice_part1_test `
   --max-side 1280
 ```
 
@@ -124,9 +130,9 @@ SICE Part1 使用 `prepare_sice_subset.py` 按固定测试索引和曝光选择�
   --max-side 1280
 ```
 
-浏览器打开终端显示的 `http://127.0.0.1:7860`。选择仓库示例或上传照片，点击“运行恢复”，并检查原图、Gamma、CLAHE、DarkIR 四栏。通过 X/Y/宽/高滑块选取细节区域，点“放大对照”查看原图与 DarkIR 的局部对比。默认仅监听本机且关闭 Gradio 分享；运行时保持终端打开，结束按 `Ctrl+C`。
+浏览器打开终端显示的 `http://127.0.0.1:7860`。如果 Gradio 提示无法访问 localhost，在启动 Demo 的 PowerShell 中执行 `$env:NO_PROXY = "127.0.0.1,localhost"` 后重启。选择仓库示例或上传照片，点击“运行恢复”，并检查原图、Gamma、CLAHE、DarkIR 四栏。通过 X/Y/宽/高滑块选取细节区域，点“放大对照”查看原图与 DarkIR 的局部对比。默认仅监听本机且关闭 Gradio 分享；运行时保持终端打开，结束按 `Ctrl+C`。
 
-批量处理时，在页面下方“批量处理与统一下载”区域一次选择最多 50 张图片，点击“批量运行恢复”。完成后可在预览区查看结果，并通过统一下载控件保存 ZIP。压缩包按 DarkIR、Gamma、CLAHE 分目录保存图像，并附 `manifest.csv`（原文件名、处理状态、尺寸、结果文件名和错误信息）。图片较多时分批上传。
+批量处理时，在页面下方“批量处理与统一下载”区域选择图片后点击“批量运行恢复”。若超过 50 张，页面会保留上传列表中的前 50 张并提示再次点击，第二次点击才开始处理。完成后可在预览区查看结果，并通过统一下载控件保存 ZIP。压缩包按 DarkIR、Gamma、CLAHE 分目录保存图像，并附 `manifest.csv`（原文件名、处理状态、尺寸、结果文件名和错误信息）。图片较多时分批上传。
 
 最低演示检查清单：
 

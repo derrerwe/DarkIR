@@ -89,9 +89,10 @@ def build_demo(model: DarkIR, device: torch.device, max_side: int, gamma: float)
 
     def restore_batch(files):
         if not files:
-            return [], [], None, "请先选择一张或多张图片。"
+            return [], None, "请先选择一张或多张图片。", gr.skip()
         if len(files) > 50:
-            return [], [], None, "一次最多处理 50 张图片，请分批上传。"
+            status = f"已保留前 50 张图片，移除后 {len(files) - 50} 张。请再次点击「批量运行恢复」开始处理。"
+            return [], None, status, files[:50]
 
         work_dir = Path(tempfile.mkdtemp(prefix="darkir_batch_"))
         root = work_dir / "DarkIR_batch_results"
@@ -151,7 +152,7 @@ def build_demo(model: DarkIR, device: torch.device, max_side: int, gamma: float)
         succeeded = sum(row["status"] == "success" for row in rows)
         failed = len(rows) - succeeded
         status = f"批量处理完成：成功 {succeeded} 张，失败 {failed} 张。下载 ZIP 可一次保存全部 DarkIR、Gamma、CLAHE 结果和清单。"
-        return gallery, str(archive), status
+        return gallery, str(archive), status, gr.skip()
 
     examples = [[str(p)] for p in sorted(Path("assets/qualis/inputs").glob("*.png"))]
     with gr.Blocks(title="DarkIR 本地演示") as demo:
@@ -183,12 +184,16 @@ def build_demo(model: DarkIR, device: torch.device, max_side: int, gamma: float)
         if examples:
             gr.Examples(examples=examples, inputs=source, label="仓库示例图片")
         gr.Markdown("## 批量处理与统一下载\n一次最多上传 50 张图片。处理完成后可在下方预览，并下载 ZIP，内含 DarkIR、Gamma、CLAHE 三类结果和 CSV 清单。")
-        batch_files = gr.Files(file_count="multiple", type="file", label="批量选择图片（最多 50 张）", file_types=["image"])
+        batch_files = gr.Files(file_count="multiple", type="filepath", label="批量选择图片（最多 50 张）", file_types=["image"])
         batch_go = gr.Button("批量运行恢复", variant="primary")
         batch_status = gr.Markdown("等待批量图片。")
         batch_gallery = gr.Gallery(label="批量结果预览", columns=3, height=520, preview=True)
         batch_download = gr.File(label="统一下载（ZIP）", interactive=False)
-        batch_go.click(restore_batch, inputs=batch_files, outputs=[batch_gallery, batch_download, batch_status])
+        batch_go.click(
+            restore_batch,
+            inputs=batch_files,
+            outputs=[batch_gallery, batch_download, batch_status, batch_files],
+        )
     return demo
 
 
