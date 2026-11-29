@@ -16,8 +16,6 @@ create_set.py
 !eval_results/**/per_image_metrics.csv
 !eval_results/**/real_photo_manifest.csv
 .venv_task45/
-/assets/realtest/
-/assets/realtest/
 /all_imgs
 *.mp4
 /OLD_models

@@ -25,7 +25,7 @@ PSNR 每张图按 RGB 像素 MSE、range `[0,1]` 计算，SSIM 使用 `pytorch_m
 
 初步视觉观察：DarkIR 对较暗区域的提亮明显，台阶、河岸和室内摆件等细节更容易看见；对灯源和高亮区域可能提亮过度，个别图也能看到偏冷或偏艳的色彩变化。Gamma 的提亮较均匀，CLAHE 在这些样例中整体提亮较弱。上述是小样本主观观察，不是质量指标结论；报告应同时展示效果不理想的例子。
 
-结果保存在 `eval_results/task4/assets_realtest/`：每张图都有 Gamma、CLAHE、DarkIR 输出、全图对照、局部放大和 `real_photo_manifest.csv`。后续项目复核时，原始输入目录 `assets/realtest/` 已不存在；如需重跑，请先恢复这些原图。
+结果保存在 `eval_results/task4/assets_realtest/`：每张图都有 Gamma、CLAHE、DarkIR 输出、全图对照、局部放大和 `real_photo_manifest.csv`。当前项目目录中已重新出现 `assets/realtest/` 原始输入，共 6 个图像文件；以上结果仍是既有实验记录，并非本轮重新运行结果。该输入目录由 Git 忽略，需显式添加才会上传。
 
 ### 额外样例批次：LEDNet 仓库输入图
 
